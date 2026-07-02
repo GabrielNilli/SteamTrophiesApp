@@ -8,10 +8,13 @@
 // =================================
 //  IMPORTS
 // =================================
-import { useState, ChangeEvent, FormEvent } from 'react';
+import { useForm } from '@inertiajs/react';
+import { ChangeEvent, FormEvent, useState } from 'react';
+import SteamButton from '../ui/SteamButton';
+import TooltipSteamFormSVG from './../images/TooltipSteamFormSVG.svg';
 
 // =================================
-//  CONSTANTS
+//  ANIMATIONS
 // =================================
 const shakeKeyframes = `
     @keyframes shake {
@@ -23,40 +26,73 @@ const shakeKeyframes = `
 `;
 
 // =================================
+//  TYPES
+// =================================
+type SteamIdFormData = {
+    steam_id: string;
+};
+
+// =================================
 //  COMPONENT
 // =================================
 export default function SteamIdForm() {
     // =================================
-    //  CONSTS
+    //  FORM
     // =================================
-    // -------------- ID --------------
-    const [id, setId] = useState('');
-    // -------------- Error --------------
-    const [error, setError] = useState(false);
-    // -------------- Shake --------------
+    const { data, setData, post, processing, errors, clearErrors } =
+        useForm<SteamIdFormData>({
+            steam_id: '',
+        });
+
+    // =================================
+    //  STATES
+    // =================================
+    const [localError, setLocalError] = useState(false);
     const [shake, setShake] = useState(false);
+
+    const hasError = localError || Boolean(errors.steam_id);
 
     // =================================
     //  HANDLE FUNCTIONS
     // =================================
-    function handleIdChange(event: ChangeEvent<HTMLInputElement>) {
-        setId(event.target.value);
+    function startShake() {
+        setShake(true);
+        setTimeout(() => setShake(false), 500);
+    }
 
-        if (error) {
-            setError(false);
+    function handleIdChange(event: ChangeEvent<HTMLInputElement>) {
+        const value = event.target.value.replace(/\D/g, '').slice(0, 17);
+
+        setData('steam_id', value);
+
+        if (localError) {
+            setLocalError(false);
+        }
+
+        if (errors.steam_id) {
+            clearErrors('steam_id');
         }
     }
 
-    function handleSubmit(event: FormEvent) {
+    function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        if (!id) {
-            setError(true);
-            setShake(true);
-            setTimeout(() => setShake(false), 500);
-        } else {
-            console.log(id);
+        const isValidSteamId = /^[0-9]{17}$/.test(data.steam_id);
+
+        if (!isValidSteamId) {
+            setLocalError(true);
+            startShake();
+
+            return;
         }
+
+        post('/app/games/steam-id', {
+            preserveScroll: true,
+            onError: () => {
+                setLocalError(true);
+                startShake();
+            },
+        });
     }
 
     // =================================
@@ -66,18 +102,59 @@ export default function SteamIdForm() {
         <>
             <style>{shakeKeyframes}</style>
             <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
-                <input
-                    type="text"
-                    placeholder="SteamID64"
-                    className="w-full rounded-xl bg-gray-900 px-4 py-3 text-white outline-none"
-                    onChange={handleIdChange}
-                />
-                <button
+                <div className="flex flex-col">
+                    <div className="group relative mb-1 inline-block self-end">
+                        <img
+                            src={TooltipSteamFormSVG}
+                            alt="Steam ID help"
+                            className="h-5 w-5 cursor-help"
+                        />
+                        <div className="pointer-events-none invisible absolute bottom-full left-1/2 z-50 mb-2 w-72 -translate-x-1/2 rounded-lg bg-gray-800 p-3 text-xs text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:visible group-hover:opacity-100">
+                            <p className="mb-2 font-semibold text-gray-100">
+                                Where to find your Steam ID
+                            </p>
+                            <p className="mb-3 leading-relaxed text-gray-300">
+                                Open your Steam profile and look at the URL in
+                                your browser:
+                            </p>
+                            <code className="block rounded bg-gray-700 px-2 py-1.5 break-all text-green-400">
+                                steamcommunity.com/profiles/
+                                <span className="text-yellow-300">YOUR_ID</span>
+                                /
+                            </code>
+                            <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800" />
+                        </div>
+                    </div>
+                    <input
+                        type="text"
+                        placeholder="SteamID64"
+                        className={`w-full rounded-xl bg-gray-900 px-4 py-3 text-white outline-none ${
+                            hasError ? 'ring-2 ring-red-500' : ''
+                        }`}
+                        value={data.steam_id}
+                        onChange={handleIdChange}
+                    />
+                    {hasError && (
+                        <p className="mt-2 text-sm text-red-400">
+                            {errors.steam_id ??
+                                'Inserisci uno SteamID64 valido.'}
+                        </p>
+                    )}
+                </div>
+
+                <SteamButton
                     type="submit"
-                    className={`w-full rounded-xl px-4 py-3 font-semibold transition-all duration-200 hover:scale-[1.02] hover:opacity-80 ${error ? 'bg-red-500' : 'bg-blue-600'} ${shake ? 'shake-button' : ''}`}
+                    fullWidth
+                    variant={hasError ? 'red' : 'blue'}
+                    disabled={processing}
+                    className={shake ? 'shake-button' : ''}
                 >
-                    {error ? 'Inserisci un Id valido' : 'Go to your library'}
-                </button>
+                    {processing
+                        ? 'Verifica in corso...'
+                        : hasError
+                          ? 'Inserisci un ID valido'
+                          : 'Go to your library'}
+                </SteamButton>
             </form>
         </>
     );

@@ -1,10 +1,28 @@
-import { Link } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+// =================================
+//           STEAM GAMES PAGE
+//  -------------------------------
+//  Page to fetch and receive the
+//  Steam games library.
+//  One card for game.
+// =================================
 
+// =================================
+//  IMPORTS
+// =================================
+import { useEffect, useState } from 'react';
+import GameIndexCard from './components/game/GameIndexCard';
+import GameIndexEmptyState from './components/game/GameIndexEmptyState';
+import GameIndexLoadingState from './components/game/GameIndexLoadingState';
+
+// =================================
+//  TYPES
+// =================================
 type SteamGame = {
     appid: number;
     name: string;
+    playtime_forever: number;
     playtime_hours: number;
+    img_icon_url: string | null;
 };
 
 type SteamGamesResponse = {
@@ -12,46 +30,101 @@ type SteamGamesResponse = {
     games: SteamGame[];
 };
 
+// =================================
+//  COMPONENT
+// =================================
 export default function Games() {
+    // =================================
+    //  STATES
+    // =================================
+    // -------------- Games --------------
     const [games, setGames] = useState<SteamGame[]>([]);
+
+    // -------------- Loading --------------
     const [isLoading, setIsLoading] = useState(true);
 
-    useEffect(() => {
-        async function loadGames() {
-            const response = await fetch('/steam/games');
-            const data: SteamGamesResponse = await response.json();
+    // -------------- Error --------------
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-            setGames(data.games);
-            setIsLoading(false);
+    // =================================
+    //  EFFECTS
+    // =================================
+    useEffect(() => {
+        // =================================
+        //  FETCH FUNCTIONS
+        // =================================
+        async function fetchGames() {
+            try {
+                // -------------- Fetch games from Laravel route --------------
+                const response = await fetch('/steam/games');
+
+                // -------------- Failed response --------------
+                if (!response.ok) {
+                    throw new Error(
+                        'Errore durante il caricamento dei giochi.',
+                    );
+                }
+
+                // -------------- JSON response --------------
+                const data: SteamGamesResponse = await response.json();
+
+                // -------------- Save games in state --------------
+                setGames(data.games);
+
+                // -------------- Debug --------------
+                console.log('Giochi ricevuti:', data.games);
+            } catch (error) {
+                // -------------- Console error --------------
+                console.error(error);
+
+                // -------------- Set error message --------------
+                setErrorMessage(
+                    error instanceof Error
+                        ? error.message
+                        : 'Errore sconosciuto.',
+                );
+            } finally {
+                // -------------- Stop loading --------------
+                setIsLoading(false);
+            }
         }
 
-        void loadGames();
+        void fetchGames();
     }, []);
 
-    if (isLoading) {
-        return <div className="p-4 text-white">Caricamento...</div>;
-    }
-
+    // =================================
+    //  RENDER
+    // =================================
     return (
-        <main className="min-h-screen bg-gray-950 p-4 text-white">
-            <div className="mx-auto max-w-md">
-                <h1 className="mb-4 text-2xl font-bold">La mia libreria</h1>
+        <main className="min-h-screen bg-gray-950 px-4 py-6 text-white">
+            {/* Da qui costruisci tu la UI */}
 
-                <div className="space-y-3">
-                    {games.map((game) => (
-                        <Link
-                            key={game.appid}
-                            href={`/app/games/${game.appid}`}
-                            className="block rounded-xl bg-gray-900 p-4"
-                        >
-                            <h2 className="font-semibold">{game.name}</h2>
-                            <p className="text-sm text-gray-400">
-                                Ore giocate: {game.playtime_hours}
-                            </p>
-                        </Link>
-                    ))}
-                </div>
-            </div>
+            {/* -------------- Loading -------------- */}
+            {isLoading && <GameIndexLoadingState />}
+
+            {/* -------------- Empty State -------------- */}
+            {!isLoading && !errorMessage && games.length < 1 && (
+                <GameIndexEmptyState />
+            )}
+
+            {/* -------------- Games Cards -------------- */}
+            {!isLoading &&
+                !errorMessage &&
+                games.length > 0 &&
+                games.map(({ appid, name, playtime_hours, img_icon_url }) => {
+                    return (
+                        <GameIndexCard
+                            key={appid}
+                            appid={appid}
+                            name={name}
+                            playtime_hours={playtime_hours}
+                            img_icon_url={img_icon_url}
+                        />
+                    );
+                })}
+
+            {/* -------------- Error -------------- */}
+            {errorMessage && <p>{errorMessage}</p>}
         </main>
     );
 }

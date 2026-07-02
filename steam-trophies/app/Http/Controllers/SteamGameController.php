@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Services\SteamService;
-use Illuminate\Support\Facades\Http;
-use Inertia\Inertia;
+use Throwable;
 
 class SteamGameController extends Controller
 {
@@ -37,10 +35,14 @@ class SteamGameController extends Controller
                 'count' => count($formattedGames),
                 'games' => $formattedGames,
             ]);
-        } catch (\Throwable $th) {
+        } catch (Throwable $e) {
+            report($e);
+
             return response()->json([
                 'message' => 'Errore durante il recupero dei giochi Steam.',
-                'error' => $th->getMessage(),
+                'error' => $e->getMessage(),
+                'steam_id_in_session' => session('steam_id'),
+                'api_key_loaded' => filled(config('services.steam.key')),
             ], 500);
         }
     }

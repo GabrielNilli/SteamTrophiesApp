@@ -32,14 +32,15 @@ Route::prefix('steam')->group(function () {
 // =================================
 Route::prefix('app')->group(function () {
     // -------------- Home Page --------------
-    Route::get('/games/home', [SteamPageController::class, 'home']);
-
+    Route::get('/games/home', [SteamPageController::class, 'home'])
+        ->name('app.games.home');
     // -------------- Save Steam ID --------------
-    Route::post('/games/steam-id', [SteamPageController::class, 'storeSteamId']);
-
+    Route::post('/games/steam-id', [SteamPageController::class, 'storeSteamId'])
+        ->name('app.games.storeSteamId');
     // -------------- Game List Page --------------
-    Route::get('/games/index', [SteamPageController::class, 'index']);
-
-    // -------------- Home Details Page --------------
-    Route::get('/games/{appId}', [SteamPageController::class, 'gameDetails']);
+    Route::get('/games/index', [SteamPageController::class, 'index'])
+        ->name('app.games.index');
+    // -------------- Game Details Page --------------
+    Route::get('/games/{appId}', [SteamPageController::class, 'gameDetails'])
+        ->name('app.games.details');
 });

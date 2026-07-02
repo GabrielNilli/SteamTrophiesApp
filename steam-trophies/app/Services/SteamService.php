@@ -8,7 +8,7 @@ use Illuminate\Http\Client\Response;
 
 class SteamService
 {
-    // -------------- base URL for games APIs --------------
+    // -------------- Base URL for games APIs --------------
     private string $baseUrl = 'https://api.steampowered.com';
 
     // -------------- Empty response --------------
@@ -22,14 +22,39 @@ class SteamService
             || str_contains($body, 'requested app has no stats');
     }
 
+    // -------------- API to check if ID is valid --------------
+    public function getPlayerSummary(string $steamId): ?array
+    {
+        $response = Http::get($this->baseUrl . '/ISteamUser/GetPlayerSummaries/v0002/', [
+            'key' => config('services.steam.key'),
+            'steamids' => $steamId,
+        ]);
+
+        if ($response->failed()) {
+            throw new RuntimeException(
+                'Errore Steam GetPlayerSummaries: ' . $response->status() . ' - ' . $response->body()
+            );
+        }
+
+        $players = $response->json('response.players', []);
+
+        return $players[0] ?? null;
+    }
+
     // -------------- API for owned games --------------
     public function getOwnedGames(): array
     {
+        $steamId = session('steam_id');
+
+        if (blank($steamId)) {
+            throw new RuntimeException('Steam ID mancante in sessione.');
+        }
+
         $response = Http::get(
             $this->baseUrl . '/IPlayerService/GetOwnedGames/v0001/',
             [
                 'key' => config('services.steam.key'),
-                'steamid' => session('steam_id'),
+                'steamid' => $steamId,
                 'include_appinfo' => 1,
                 'include_played_free_games' => 1,
                 'format' => 'json',
