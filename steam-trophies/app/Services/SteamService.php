@@ -128,7 +128,6 @@ class SteamService
     }
 
     // -------------- API for games schema --------------
-    // -------------- API for games schema --------------
     public function getGameSchema(int $appId): array
     {
         $response = Http::get(
@@ -169,19 +168,14 @@ class SteamService
     }
 
     // -------------- API for achievements summary --------------
-    // -------------- API for achievements summary --------------
     public function getGameAchievementsSummary(int $appId): array
     {
         $ownedGame = $this->getOwnedGameByAppId($appId);
-
         $schemaData = $this->getGameSchema($appId);
-
         $gameName = $ownedGame['name']
             ?? $schemaData['game_name']
             ?? 'Unknown game';
-
         $schemaAchievements = $schemaData['achievements'];
-
         $playerAchievements = $this->getPlayerAchievements($appId);
 
         if (empty($schemaAchievements)) {
@@ -198,7 +192,6 @@ class SteamService
         }
 
         $playerAchievementsByName = collect($playerAchievements)->keyBy('apiname');
-
         $achievements = collect($schemaAchievements)
             ->map(function (array $achievement) use ($playerAchievementsByName) {
                 $apiName = $achievement['name'] ?? '';
@@ -223,13 +216,11 @@ class SteamService
             ->all();
 
         $total = count($achievements);
-
         $unlocked = collect($achievements)
             ->where('achieved', true)
             ->count();
 
         $remaining = $total - $unlocked;
-
         $percentage = $total > 0
             ? round(($unlocked / $total) * 100)
             : 0;

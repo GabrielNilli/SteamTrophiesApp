@@ -10,7 +10,9 @@
 // =================================
 import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import AchievementCard from './components/details/AchievementCard';
 import SteamButton from './components/ui/SteamButton';
+import GameIndexCard from './components/game/GameIndexCard';
 
 // =================================
 //  TYPES
@@ -138,9 +140,14 @@ export default function GameDetails({ appId }: GameDetailsProps) {
                         {data.percentage}%
                     </p>
 
-                    <pre className="mt-4 text-xs">
-                        {JSON.stringify(data.achievements, null, 2)}
-                    </pre>
+                    {data.achievements.map((achievement) => {
+                        return (
+                            <AchievementCard
+                                key={achievement.api_name}
+                                achievement={achievement}
+                            />
+                        );
+                    })}
                 </>
             )}
             <SteamButton
