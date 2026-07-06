@@ -1,15 +1,34 @@
-import { Link } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+// =================================
+//           GAME DETAILS PAGE
+//  -------------------------------
+//  Page to fetch and receive game
+//  achievements details.
+// =================================
 
+// =================================
+//  IMPORTS
+// =================================
+import { router } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
+import SteamButton from './components/ui/SteamButton';
+
+// =================================
+//  TYPES
+// =================================
 type SteamAchievement = {
     api_name: string;
     display_name: string;
     description: string | null;
+    hidden: boolean;
+    icon: string | null;
+    icon_gray: string | null;
     achieved: boolean;
+    unlock_time: number;
 };
 
 type SteamAchievementsResponse = {
     appid: number;
+    game_name: string | null;
     has_achievements: boolean;
     unlocked: number;
     total: number;
@@ -22,77 +41,115 @@ type GameDetailsProps = {
     appId: number;
 };
 
+// =================================
+//  COMPONENT
+// =================================
 export default function GameDetails({ appId }: GameDetailsProps) {
+    // =================================
+    //  STATES
+    // =================================
+    // -------------- Achievements Data --------------
     const [data, setData] = useState<SteamAchievementsResponse | null>(null);
+
+    // -------------- Loading --------------
     const [isLoading, setIsLoading] = useState(true);
 
-    useEffect(() => {
-        async function loadAchievements() {
-            const response = await fetch(`/steam/games/${appId}/achievements`);
-            const json: SteamAchievementsResponse = await response.json();
+    // -------------- Error --------------
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-            setData(json);
-            setIsLoading(false);
+    // =================================
+    //  EFFECTS
+    // =================================
+    useEffect(() => {
+        // =================================
+        //  FETCH FUNCTIONS
+        // =================================
+        async function fetchAchievements() {
+            try {
+                // -------------- Fetch achievements from Laravel route --------------
+                const response = await fetch(
+                    `/steam/games/${appId}/achievements`,
+                );
+
+                // -------------- Failed response --------------
+                if (!response.ok) {
+                    throw new Error(
+                        'Errore durante il caricamento degli achievement.',
+                    );
+                }
+
+                // -------------- JSON response --------------
+                const json: SteamAchievementsResponse = await response.json();
+
+                // -------------- Save data in state --------------
+                setData(json);
+
+                // -------------- Debug --------------
+                console.log('Achievement ricevuti:', json);
+            } catch (error) {
+                // -------------- Console error --------------
+                console.error(error);
+
+                // -------------- Set error message --------------
+                setErrorMessage(
+                    error instanceof Error
+                        ? error.message
+                        : 'Errore sconosciuto.',
+                );
+            } finally {
+                // -------------- Stop loading --------------
+                setIsLoading(false);
+            }
         }
 
-        void loadAchievements();
+        void fetchAchievements();
     }, [appId]);
 
-    if (isLoading) {
-        return <div className="p-4 text-white">Caricamento achievement...</div>;
-    }
-
-    if (!data) {
-        return <div className="p-4 text-white">Nessun dato disponibile.</div>;
-    }
-
+    // =================================
+    //  RENDER
+    // =================================
     return (
-        <main className="min-h-screen bg-gray-950 p-4 text-white">
-            <div className="mx-auto max-w-md">
-                <Link
-                    href="/app/games/index"
-                    className="mb-4 inline-block text-gray-400"
-                >
-                    ← Torna alla libreria
-                </Link>
+        <main className="min-h-screen bg-gray-950 px-4 py-6 text-white">
+            {/* -------------- Loading -------------- */}
+            {isLoading && <p>Caricamento achievement...</p>}
 
-                <h1 className="mb-2 text-2xl font-bold">Achievement</h1>
+            {/* -------------- Error -------------- */}
+            {errorMessage && <p className="text-red-400">{errorMessage}</p>}
 
-                <p className="mb-4 text-gray-400">
-                    {data.unlocked} / {data.total} sbloccati — {data.percentage}
-                    %
-                </p>
+            {/* -------------- No data -------------- */}
+            {!isLoading && !errorMessage && !data && (
+                <p>Nessun dato disponibile.</p>
+            )}
 
-                {!data.has_achievements && (
-                    <div className="rounded-xl bg-gray-900 p-4 text-gray-300">
-                        Questo gioco non ha achievement disponibili su Steam.
-                    </div>
-                )}
+            {/* -------------- No achievements -------------- */}
+            {!isLoading && !errorMessage && data && !data.has_achievements && (
+                <p>This game has no available achievements on Steam.</p>
+            )}
 
-                <div className="space-y-3">
-                    {data.achievements.map((achievement) => (
-                        <div
-                            key={achievement.api_name}
-                            className="rounded-xl bg-gray-900 p-4"
-                        >
-                            <h2 className="font-semibold">
-                                {achievement.display_name}
-                            </h2>
+            {/* -------------- Achievement Summary -------------- */}
+            {!isLoading && !errorMessage && data && data.has_achievements && (
+                <>
+                    <h1 className="text-2xl font-bold">
+                        {data.game_name ?? 'Game'} Achievements
+                    </h1>
 
-                            <p className="text-sm text-gray-400">
-                                {achievement.description ??
-                                    'Descrizione non disponibile'}
-                            </p>
+                    <p className="mt-2 text-gray-400">
+                        {data.unlocked} / {data.total} unlocked —{' '}
+                        {data.percentage}%
+                    </p>
 
-                            <p className="mt-2 text-xs text-gray-500">
-                                {achievement.achieved
-                                    ? 'Sbloccato'
-                                    : 'Da sbloccare'}
-                            </p>
-                        </div>
-                    ))}
-                </div>
-            </div>
+                    <pre className="mt-4 text-xs">
+                        {JSON.stringify(data.achievements, null, 2)}
+                    </pre>
+                </>
+            )}
+            <SteamButton
+                type="button"
+                className="mt-2"
+                onClick={() => router.visit('/app/games/index')}
+            >
+                Go back
+            </SteamButton>
         </main>
     );
 }

@@ -23,6 +23,9 @@ Route::prefix('steam')->group(function () {
     // -------------- Achievements --------------
     Route::get('/games/{appId}/achievements', [SteamAchievementController::class, 'index']);
 
+    // -------------- Single Game Stats --------------
+    Route::get('/games/{appId}/stats', [SteamAchievementController::class, 'stats']);
+
     // -------------- Debug --------------
     Route::get('/games/{appId}/achievements/schema', [SteamAchievementController::class, 'schema']);
 });
@@ -34,12 +37,15 @@ Route::prefix('app')->group(function () {
     // -------------- Home Page --------------
     Route::get('/games/home', [SteamPageController::class, 'home'])
         ->name('app.games.home');
+
     // -------------- Save Steam ID --------------
     Route::post('/games/steam-id', [SteamPageController::class, 'storeSteamId'])
         ->name('app.games.storeSteamId');
+
     // -------------- Game List Page --------------
     Route::get('/games/index', [SteamPageController::class, 'index'])
         ->name('app.games.index');
+
     // -------------- Game Details Page --------------
     Route::get('/games/{appId}', [SteamPageController::class, 'gameDetails'])
         ->name('app.games.details');

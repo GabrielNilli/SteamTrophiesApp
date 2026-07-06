@@ -46,4 +46,29 @@ class SteamAchievementController extends Controller
             ], 500);
         }
     }
+
+    public function stats(int $appId, SteamService $steamService)
+    {
+        if (! session()->has('steam_id')) {
+            return response()->json([
+                'message' => 'Steam ID non presente in sessione.',
+            ], 401);
+        }
+
+        try {
+            $stats = $steamService->getUserStatsForGame($appId);
+
+            return response()->json([
+                'appid' => $appId,
+                'has_stats' => !empty($stats),
+                'stats' => $stats,
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'message' => 'Errore durante il recupero delle statistiche.',
+                'appid' => $appId,
+                'error' => $th->getMessage(),
+            ], 500);
+        }
+    }
 }

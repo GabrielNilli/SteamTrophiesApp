@@ -72,7 +72,7 @@ export default function Games() {
                 setGames(data.games);
 
                 // -------------- Debug --------------
-                console.log('Giochi ricevuti:', data.games);
+                // console.log('Giochi ricevuti:', data.games);
             } catch (error) {
                 // -------------- Console error --------------
                 console.error(error);
@@ -96,9 +96,7 @@ export default function Games() {
     //  RENDER
     // =================================
     return (
-        <main className="min-h-screen bg-gray-950 px-4 py-6 text-white">
-            {/* Da qui costruisci tu la UI */}
-
+        <main className="flex min-h-screen flex-wrap bg-gray-950 px-4 py-6 text-white">
             {/* -------------- Loading -------------- */}
             {isLoading && <GameIndexLoadingState />}
 

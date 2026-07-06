@@ -122,6 +122,11 @@ export default function SteamIdForm() {
                                 <span className="text-yellow-300">YOUR_ID</span>
                                 /
                             </code>
+                            <br />
+                            <p className="mb-2 font-semibold text-gray-100">
+                                Remember to set your profile to <u>public</u> in
+                                the settings!
+                            </p>
                             <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800" />
                         </div>
                     </div>

@@ -95,14 +95,22 @@ class SteamService
         return $response->json('playerstats.achievements', []);
     }
 
-    // -------------- API for games schema --------------
-    public function getGameSchema(int $appId): array
+    // -------------- API for user stats by game --------------
+    public function getUserStatsForGame(int $appId): array
     {
+        $steamId = session('steam_id');
+
+        if (blank($steamId)) {
+            throw new RuntimeException('Steam ID mancante in sessione.');
+        }
+
         $response = Http::get(
             $this->baseUrl . '/ISteamUserStats/GetSchemaForGame/v2/',
             [
-                'key' => config('services.steam.key'),
                 'appid' => $appId,
+                'key' => config('services.steam.key'),
+                'steamid' => session('steam_id'),
+                'format' => 'json',
             ]
         );
 
@@ -112,22 +120,74 @@ class SteamService
             }
 
             throw new RuntimeException(
+                'Errore Steam getUserStatsForGame: ' . $response->status() . ' - ' . $response->body()
+            );
+        }
+
+        return $response->json('playerstats, []');
+    }
+
+    // -------------- API for games schema --------------
+    // -------------- API for games schema --------------
+    public function getGameSchema(int $appId): array
+    {
+        $response = Http::get(
+            $this->baseUrl . '/ISteamUserStats/GetSchemaForGame/v2/',
+            [
+                'key' => config('services.steam.key'),
+                'appid' => $appId,
+                'l' => 'italian',
+            ]
+        );
+
+        if ($response->failed()) {
+            if ($this->isMissingStatsResponse($response)) {
+                return [
+                    'game_name' => null,
+                    'achievements' => [],
+                ];
+            }
+
+            throw new RuntimeException(
                 'Errore Steam getGameSchema: ' . $response->status() . ' - ' . $response->body()
             );
         }
 
-        return $response->json('game.availableGameStats.achievements', []);
+        return [
+            'game_name' => $response->json('game.gameName'),
+            'achievements' => $response->json('game.availableGameStats.achievements', []),
+        ];
+    }
+
+    // -------------- Find owned game by App ID --------------
+    public function getOwnedGameByAppId(int $appId): ?array
+    {
+        $games = $this->getOwnedGames();
+
+        return collect($games)
+            ->firstWhere('appid', $appId);
     }
 
     // -------------- API for achievements summary --------------
+    // -------------- API for achievements summary --------------
     public function getGameAchievementsSummary(int $appId): array
     {
-        $schemaAchievements = $this->getGameSchema($appId);
+        $ownedGame = $this->getOwnedGameByAppId($appId);
+
+        $schemaData = $this->getGameSchema($appId);
+
+        $gameName = $ownedGame['name']
+            ?? $schemaData['game_name']
+            ?? 'Unknown game';
+
+        $schemaAchievements = $schemaData['achievements'];
+
         $playerAchievements = $this->getPlayerAchievements($appId);
 
         if (empty($schemaAchievements)) {
             return [
                 'appid' => $appId,
+                'game_name' => $gameName,
                 'has_achievements' => false,
                 'unlocked' => 0,
                 'total' => 0,
@@ -176,6 +236,8 @@ class SteamService
 
         return [
             'appid' => $appId,
+            'game_name' => $gameName,
+            'has_achievements' => true,
             'unlocked' => $unlocked,
             'total' => $total,
             'remaining' => $remaining,
