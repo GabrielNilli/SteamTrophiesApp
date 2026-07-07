@@ -79,6 +79,7 @@ class SteamService
                 'key' => config('services.steam.key'),
                 'steamid' => session('steam_id'),
                 'appid' => $appId,
+                'l' => 'english',
             ]
         );
 
@@ -135,7 +136,7 @@ class SteamService
             [
                 'key' => config('services.steam.key'),
                 'appid' => $appId,
-                'l' => 'italian',
+                'l' => 'english',
             ]
         );
 
