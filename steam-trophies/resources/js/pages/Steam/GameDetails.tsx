@@ -145,6 +145,7 @@ export default function GameDetails({ appId }: GameDetailsProps) {
                             <AchievementCard
                                 key={achievement.api_name}
                                 achievement={achievement}
+                                gameName={data.game_name}
                             />
                         );
                     })}

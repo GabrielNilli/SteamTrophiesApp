@@ -10,7 +10,7 @@ import { useState } from 'react';
 // =================================
 //  COMPONENT
 // =================================
-export default function AchievementCard({ achievement }) {
+export default function AchievementCard({ achievement, gameName }) {
     // =================================
     //  CONSTS
     // =================================
@@ -22,14 +22,14 @@ export default function AchievementCard({ achievement }) {
         ? new Date(achievement.unlock_time * 1000).toLocaleString('it-IT')
         : 'Not unlocked yet';
 
-    const [isRevealed, setIsRevealed] = useState(false);
-    const isLocked = achievement.hidden && !achievement.unlocked && isRevealed;
-
     // =================================
     //  FETCH FUNCTIONS
     // =================================
     function handleCardClick() {
-        // router.visit(`/app/games/${appid}`);
+        const query = `${gameName} ${achievement.display_name} achievement guide`;
+        const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+
+        window.open(url, '_blank');
     }
 
     // =================================
@@ -37,22 +37,23 @@ export default function AchievementCard({ achievement }) {
     // =================================
     return (
         <>
-            {/* TODO: finire se è nascosto */}
-
-            {!achievement.hidden && (
-                <div className="m-2 cursor-pointer flex-row rounded-md border-2 border-solid">
-                    <div className="flex flex-col">
-                        <img
-                            src={trophyIcon}
-                            alt={achievement.display_name}
-                            className="h-20 w-20"
-                        />
-                        <h1>{achievement.display_name}</h1>
-                        <p>{achievement.description}</p>
-                        <p>Unlocked in: {date}</p>
-                    </div>
+            <div className="m-2 cursor-pointer flex-row rounded-md border-2 border-solid">
+                <div
+                    className="flex flex-col"
+                    onClick={() => {
+                        handleCardClick();
+                    }}
+                >
+                    <img
+                        src={trophyIcon}
+                        alt={achievement.display_name}
+                        className="h-20 w-20"
+                    />
+                    <h1>{achievement.display_name}</h1>
+                    <p>{achievement.description}</p>
+                    <p>Unlocked in: {date}</p>
                 </div>
-            )}
+            </div>
         </>
     );
 }
