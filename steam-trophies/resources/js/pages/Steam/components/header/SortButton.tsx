@@ -1,8 +1,8 @@
 // =================================
-//          GAME SORT BUTTON
+//            SORT BUTTON
 //  -------------------------------
 //  Reusable sort button for Steam
-//  games.
+//  pages.
 // =================================
 
 // =================================
@@ -14,55 +14,62 @@ import SteamButton from '../ui/SteamButton';
 // =================================
 //  TYPES
 // =================================
-type GameSortButtonProps = {
-    handleSortChange?: (gamesOrder: string) => void;
-};
-
-type SortOption = {
+export type SortOption = {
     label: string;
     value: string;
+};
+
+type SortButtonProps = {
+    handleSortChange?: (sortOrder: string) => void;
+    sortOptions: SortOption[];
 };
 
 // =================================
 //  COMPONENT
 // =================================
-export default function GameSortButton({
+export default function SortButton({
     handleSortChange,
-}: GameSortButtonProps) {
+    sortOptions,
+}: SortButtonProps) {
     // =================================
     //  CONSTS
     // =================================
-    const sortOptions: SortOption[] = [
-        { label: 'ID', value: 'appid' },
-        { label: 'Name', value: 'name' },
-        { label: 'Hours', value: 'playtime_hours' },
-    ];
     const [currentOptionIndex, setCurrentOptionIndex] = useState(0);
+    const currentOption = sortOptions[currentOptionIndex] ?? sortOptions[0];
 
     // =================================
     //  FUNCTIONS
     // =================================
     const handleSortClick = () => {
+        if (sortOptions.length < 1) {
+            return;
+        }
+
         const nextOptionIndex = (currentOptionIndex + 1) % sortOptions.length;
         setCurrentOptionIndex(nextOptionIndex);
 
-        if (handleSortChange) {
-            handleSortChange(sortOptions[nextOptionIndex].value);
-        }
+        handleSortChange?.(sortOptions[nextOptionIndex].value);
     };
 
     // =================================
     //  RENDER
     // =================================
+    if (!currentOption) {
+        return null;
+    }
+
     return (
         <>
-            <p>Sort by: </p>
+            <p className="whitespace-nowrap text-sm font-bold text-gray-300">
+                Sort by
+            </p>
             <SteamButton
                 variant="darkBlue"
                 type="button"
                 onClick={handleSortClick}
+                className="shrink-0"
             >
-                {sortOptions[currentOptionIndex].label}
+                {currentOption.label}
             </SteamButton>
         </>
     );

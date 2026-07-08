@@ -12,6 +12,7 @@ import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import AchievementCard from './components/details/AchievementCard';
 import Header from './components/header/Header';
+import type { SortOption } from './components/header/SortButton';
 import ScrollToTopButton from './components/ui/ScrollToTopButton';
 import SteamButton from './components/ui/SteamButton';
 
@@ -44,6 +45,28 @@ type GameDetailsProps = {
     appId: number;
 };
 
+type AchievementStatusFilter = 'all' | 'unlocked' | 'locked';
+
+// =================================
+//  CONSTS
+// =================================
+const achievementSortOptions: SortOption[] = [
+    { label: 'Default', value: 'default' },
+    { label: 'Name', value: 'display_name' },
+    { label: '🔒', value: 'locked' },
+    { label: '🔓', value: 'unlocked' },
+    { label: 'Date', value: 'unlock_time' },
+];
+
+const achievementStatusFilterOptions: {
+    label: string;
+    value: AchievementStatusFilter;
+}[] = [
+    { label: 'All', value: 'all' },
+    { label: 'Unlocked', value: 'unlocked' },
+    { label: 'Locked', value: 'locked' },
+];
+
 // =================================
 //  COMPONENT
 // =================================
@@ -53,6 +76,10 @@ export default function GameDetails({ appId }: GameDetailsProps) {
     // =================================
     // -------------- Achievements Data --------------
     const [data, setData] = useState<SteamAchievementsResponse | null>(null);
+    const [sortOrder, setSortOrder] = useState('default');
+    const [searchFilter, setSearchFilter] = useState<string>('');
+    const [achievementStatusFilter, setAchievementStatusFilter] =
+        useState<AchievementStatusFilter>('all');
 
     // -------------- Loading --------------
     const [isLoading, setIsLoading] = useState(true);
@@ -88,7 +115,7 @@ export default function GameDetails({ appId }: GameDetailsProps) {
                 setData(json);
 
                 // -------------- Debug --------------
-                console.log('Achievement ricevuti:', json);
+                // console.log('Achievement ricevuti:', json);
             } catch (error) {
                 // -------------- Console error --------------
                 console.error(error);
@@ -109,22 +136,128 @@ export default function GameDetails({ appId }: GameDetailsProps) {
     }, [appId]);
 
     // =================================
+    //  CONSTS
+    // =================================
+    const normalizedSearchFilter = searchFilter.toLowerCase();
+    const currentAchievementStatusFilterIndex =
+        achievementStatusFilterOptions.findIndex(
+            (option) => option.value === achievementStatusFilter,
+        );
+    const currentAchievementStatusFilter =
+        achievementStatusFilterOptions.find(
+            (option) => option.value === achievementStatusFilter,
+        ) ?? { label: 'All', value: 'all' };
+
+    const filteredAchievements = (data?.achievements ?? []).filter(
+        (achievement) => {
+            if (
+                achievementStatusFilter === 'unlocked' &&
+                !achievement.achieved
+            ) {
+                return false;
+            }
+
+            if (achievementStatusFilter === 'locked' && achievement.achieved) {
+                return false;
+            }
+
+            const achievementText = [
+                achievement.api_name,
+                achievement.display_name,
+                achievement.description ?? '',
+            ]
+                .join(' ')
+                .toLowerCase();
+
+            return achievementText.includes(normalizedSearchFilter);
+        },
+    );
+
+    const sortedAchievements = [...filteredAchievements].sort(
+        (firstAchievement, secondAchievement) => {
+            if (sortOrder === 'display_name') {
+                return firstAchievement.display_name.localeCompare(
+                    secondAchievement.display_name,
+                );
+            }
+
+            if (sortOrder === 'unlocked') {
+                return (
+                    Number(secondAchievement.achieved) -
+                    Number(firstAchievement.achieved)
+                );
+            }
+
+            if (sortOrder === 'locked') {
+                return (
+                    Number(firstAchievement.achieved) -
+                    Number(secondAchievement.achieved)
+                );
+            }
+
+            if (sortOrder === 'unlock_time') {
+                return (
+                    secondAchievement.unlock_time -
+                    firstAchievement.unlock_time
+                );
+            }
+
+            return 0;
+        },
+    );
+
+    // =================================
+    //  FUNCTIONS
+    // =================================
+    function handleAchievementStatusFilterClick() {
+        const currentOptionIndex =
+            currentAchievementStatusFilterIndex >= 0
+                ? currentAchievementStatusFilterIndex
+                : 0;
+        const nextOptionIndex =
+            (currentOptionIndex + 1) % achievementStatusFilterOptions.length;
+        const nextOption =
+            achievementStatusFilterOptions[nextOptionIndex] ??
+            ({ label: 'All', value: 'all' } as const);
+
+        setAchievementStatusFilter(nextOption.value);
+    }
+
+    // =================================
     //  RENDER
     // =================================
     return (
         <main className="min-h-screen bg-gray-950 px-4 pt-[136px] pb-6 text-white">
-            <Header>
+            <Header
+                setSortOrder={setSortOrder}
+                setSearchFilter={setSearchFilter}
+                searchPlaceholder="Search achievement..."
+                sortOptions={achievementSortOptions}
+            >
+                {data?.has_achievements && (
+                    <div className="flex shrink-0 items-center gap-2">
+                        <p className="whitespace-nowrap text-sm font-bold text-gray-300">
+                            Show
+                        </p>
+                        <SteamButton
+                            variant="darkBlue"
+                            type="button"
+                            onClick={handleAchievementStatusFilterClick}
+                        >
+                            {currentAchievementStatusFilter.label}
+                        </SteamButton>
+                    </div>
+                )}
+            </Header>
+
+            <div className="fixed bottom-4 left-4 z-50 rounded-full p-3">
                 <SteamButton
                     type="button"
                     onClick={() => router.visit('/app/games/index')}
                 >
                     Go back
                 </SteamButton>
-
-                <h1 className="ml-4 text-xl font-bold">
-                    {data?.game_name ?? 'Game details'}
-                </h1>
-            </Header>
+            </div>
 
             {/* -------------- Loading -------------- */}
             {isLoading && <p>Caricamento achievement...</p>}
@@ -145,22 +278,33 @@ export default function GameDetails({ appId }: GameDetailsProps) {
             {/* -------------- Achievement Summary -------------- */}
             {!isLoading && !errorMessage && data && data.has_achievements && (
                 <>
-                    <h1 className="text-2xl font-bold">Achievements</h1>
+                    <div className="flex flex-wrap items-baseline gap-3">
+                        <h1 className="text-2xl font-bold">Achievements</h1>
+                        <p className="text-xl font-bold text-gray-300">
+                            {data.game_name ?? 'Game details'}
+                        </p>
+                    </div>
 
                     <p className="mt-2 text-gray-400">
                         {data.unlocked} / {data.total} unlocked —{' '}
                         {data.percentage}%
                     </p>
 
-                    {data.achievements.map((achievement) => {
-                        return (
-                            <AchievementCard
-                                key={achievement.api_name}
-                                achievement={achievement}
-                                gameName={data.game_name}
-                            />
-                        );
-                    })}
+                    {sortedAchievements.length > 0 ? (
+                        sortedAchievements.map((achievement) => {
+                            return (
+                                <AchievementCard
+                                    key={achievement.api_name}
+                                    achievement={achievement}
+                                    gameName={data.game_name}
+                                />
+                            );
+                        })
+                    ) : (
+                        <p className="mt-4 text-gray-400">
+                            No achievements match your search.
+                        </p>
+                    )}
                     <ScrollToTopButton />
                 </>
             )}

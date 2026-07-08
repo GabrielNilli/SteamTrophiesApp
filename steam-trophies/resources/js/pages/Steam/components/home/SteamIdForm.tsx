@@ -49,8 +49,12 @@ export default function SteamIdForm() {
     // =================================
     const [localError, setLocalError] = useState(false);
     const [shake, setShake] = useState(false);
+    const [isTooltipVisible, setIsTooltipVisible] = useState(false);
 
     const hasError = localError || Boolean(errors.steam_id);
+    const tooltipVisibilityClasses = isTooltipVisible
+        ? 'visible opacity-100'
+        : 'invisible opacity-0';
 
     // =================================
     //  HANDLE FUNCTIONS
@@ -104,12 +108,23 @@ export default function SteamIdForm() {
             <form className="mt-8 space-y-4" onSubmit={handleSubmit}>
                 <div className="flex flex-col">
                     <div className="group relative mb-1 inline-block self-end">
-                        <img
-                            src={TooltipSteamFormSVG}
-                            alt="Steam ID help"
-                            className="h-5 w-5 cursor-help"
-                        />
-                        <div className="pointer-events-none invisible absolute bottom-full left-1/2 z-50 mb-2 w-72 -translate-x-1/2 rounded-lg bg-gray-800 p-3 text-xs text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:visible group-hover:opacity-100">
+                        <button
+                            type="button"
+                            aria-label="Show Steam ID help"
+                            aria-expanded={isTooltipVisible}
+                            onClick={() =>
+                                setIsTooltipVisible((isVisible) => !isVisible)
+                            }
+                        >
+                            <img
+                                src={TooltipSteamFormSVG}
+                                alt=""
+                                className="h-5 w-5 cursor-help"
+                            />
+                        </button>
+                        <div
+                            className={`pointer-events-none absolute right-0 bottom-full z-50 mb-2 w-[min(18rem,calc(100vw-2rem))] rounded-lg bg-gray-800 p-3 text-xs text-white shadow-lg transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 ${tooltipVisibilityClasses}`}
+                        >
                             <p className="mb-2 font-semibold text-gray-100">
                                 Where to find your Steam ID
                             </p>
@@ -127,7 +142,7 @@ export default function SteamIdForm() {
                                 Remember to set your profile to <u>public</u> in
                                 the settings!
                             </p>
-                            <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800" />
+                            <div className="absolute top-full right-2 border-4 border-transparent border-t-gray-800" />
                         </div>
                     </div>
                     <input

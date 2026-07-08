@@ -9,12 +9,15 @@
 // =================================
 //  IMPORTS
 // =================================
+import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import GameIndexCard from './components/game/GameIndexCard';
 import GameIndexEmptyState from './components/game/GameIndexEmptyState';
 import GameIndexLoadingState from './components/game/GameIndexLoadingState';
 import Header from './components/header/Header';
+import type { SortOption } from './components/header/SortButton';
 import ScrollToTopButton from './components/ui/ScrollToTopButton';
+import SteamButton from './components/ui/SteamButton';
 
 // =================================
 //  TYPES
@@ -33,6 +36,15 @@ type SteamGamesResponse = {
 };
 
 // =================================
+//  CONSTS
+// =================================
+const gameSortOptions: SortOption[] = [
+    { label: 'App ID', value: 'appid' },
+    { label: 'Name', value: 'name' },
+    { label: 'Playtime', value: 'playtime_hours' },
+];
+
+// =================================
 //  COMPONENT
 // =================================
 export default function Games() {
@@ -41,7 +53,7 @@ export default function Games() {
     // =================================
     // -------------- Games --------------
     const [games, setGames] = useState<SteamGame[]>([]);
-    const [gamesOrder, setGamesOrder] = useState('appid');
+    const [sortOrder, setSortOrder] = useState('appid');
     const [searchFilter, setSearchFilter] = useState<string>('');
 
     // -------------- Loading --------------
@@ -104,11 +116,11 @@ export default function Games() {
     );
 
     const sortedGames = filteredGames.sort((firstGame, secondGame) => {
-        if (gamesOrder === 'name') {
+        if (sortOrder === 'name') {
             return firstGame.name.localeCompare(secondGame.name);
         }
 
-        if (gamesOrder === 'playtime_hours') {
+        if (sortOrder === 'playtime_hours') {
             return secondGame.playtime_hours - firstGame.playtime_hours;
         }
 
@@ -119,7 +131,7 @@ export default function Games() {
     //  RENDER
     // =================================
     return (
-        <main className="flex min-h-screen flex-wrap bg-gray-950 px-4 py-6 text-white">
+        <main className="min-h-screen bg-gray-950 px-4 py-6 text-white">
             {/* -------------- Loading -------------- */}
             {isLoading && <GameIndexLoadingState />}
 
@@ -133,25 +145,55 @@ export default function Games() {
 
             {/* -------------- Games Cards -------------- */}
             {!isLoading && !errorMessage && games.length > 0 && (
-                <main className="min-h-screen w-full bg-gray-950 px-4 pt-30 text-white">
+                <main className="min-h-screen w-full bg-gray-950 pt-[136px] text-white">
                     <Header
-                        setGamesOrder={setGamesOrder}
+                        setSortOrder={setSortOrder}
                         setSearchFilter={setSearchFilter}
+                        searchPlaceholder="Search game..."
+                        sortOptions={gameSortOptions}
                     />
 
-                    <section className="grid w-full grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
-                        {sortedGames.map(
-                            ({ appid, name, playtime_hours, img_icon_url }) => (
-                                <GameIndexCard
-                                    key={appid}
-                                    appid={appid}
-                                    name={name}
-                                    playtime_hours={playtime_hours}
-                                    img_icon_url={img_icon_url}
-                                />
-                            ),
+                    <section className="mx-auto w-full max-w-6xl">
+                        <div className="mb-4 flex flex-wrap items-baseline gap-3">
+                            <h1 className="text-2xl font-bold">Games</h1>
+                            <p className="text-sm font-semibold text-gray-400">
+                                {sortedGames.length} / {games.length} shown
+                            </p>
+                        </div>
+
+                        {sortedGames.length > 0 ? (
+                            <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
+                                {sortedGames.map(
+                                    ({
+                                        appid,
+                                        name,
+                                        playtime_hours,
+                                        img_icon_url,
+                                    }) => (
+                                        <GameIndexCard
+                                            key={appid}
+                                            appid={appid}
+                                            name={name}
+                                            playtime_hours={playtime_hours}
+                                            img_icon_url={img_icon_url}
+                                        />
+                                    ),
+                                )}
+                            </div>
+                        ) : (
+                            <p className="rounded-lg border border-gray-700 bg-gray-900/45 p-4 text-gray-400">
+                                No games match your search.
+                            </p>
                         )}
                     </section>
+                    <div className="fixed bottom-4 left-4 z-50 rounded-full p-3">
+                        <SteamButton
+                            type="button"
+                            onClick={() => router.visit('/app/games/home')}
+                        >
+                            Go home
+                        </SteamButton>
+                    </div>
                     <ScrollToTopButton />
                 </main>
             )}

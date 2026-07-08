@@ -11,7 +11,7 @@ export default function GameIndexLoadingState() {
     // =================================
     return (
         <>
-            <div className="flex h-screen flex-col items-center justify-center">
+            <div className="flex min-h-screen w-full flex-col items-center justify-center">
                 <img
                     src={LoadingBouncingDots}
                     className="h-15 w-15 self-center"

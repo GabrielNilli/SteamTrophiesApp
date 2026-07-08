@@ -13,16 +13,18 @@ import type { ChangeEvent } from 'react';
 // =================================
 //  TYPES
 // =================================
-type GameSearchBarProps = {
+type SearchBarProps = {
     handleSearchChange?: (searchFilter: string) => void;
+    placeholder?: string;
 };
 
 // =================================
 //  COMPONENT
 // =================================
-export default function GameSearchBar({
+export default function SearchBar({
     handleSearchChange,
-}: GameSearchBarProps) {
+    placeholder = 'Search...',
+}: SearchBarProps) {
     // =================================
     //  FUNCTIONS
     // =================================
@@ -37,9 +39,9 @@ export default function GameSearchBar({
         <>
             <input
                 type="text"
-                placeholder="Search game..."
+                placeholder={placeholder}
                 onChange={handleInputChange}
-                className="rounded-md border-2 border-black bg-gray-950 px-4 py-2 text-white"
+                className="w-full rounded-md border-2 border-black bg-gray-950 px-4 py-2 text-white placeholder:text-gray-500 focus:border-[#fbca1f] focus:outline-none"
             />
         </>
     );
