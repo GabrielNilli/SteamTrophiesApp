@@ -12,6 +12,7 @@ import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import AchievementCard from './components/details/AchievementCard';
 import Header from './components/header/Header';
+import ScrollToTopButton from './components/ui/ScrollToTopButton';
 import SteamButton from './components/ui/SteamButton';
 
 // =================================
@@ -160,6 +161,7 @@ export default function GameDetails({ appId }: GameDetailsProps) {
                             />
                         );
                     })}
+                    <ScrollToTopButton />
                 </>
             )}
         </main>

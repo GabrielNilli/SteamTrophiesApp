@@ -33,7 +33,7 @@ export default function SteamButton({
     // =================================
     // -------------- Base classes --------------
     const baseClasses =
-        'cursor-pointer rounded-md border-4 border-black px-4 py-2 font-sans text-lg font-bold shadow-md transition-transform duration-200 hover:-translate-x-1 hover:-translate-y-1 hover:shadow-lg active:translate-x-1 active:translate-y-1 active:shadow-sm disabled:cursor-not-allowed disabled:opacity-60';
+        'cursor-pointer rounded-md border-4 border-black px-4 py-2 font-sans text-lg font-bold shadow-md transition-transform duration-100 hover:-translate-x-1 hover:-translate-y-1 hover:shadow-lg active:translate-x-1 active:translate-y-1 active:shadow-sm disabled:cursor-not-allowed disabled:opacity-60';
 
     // -------------- Width classes --------------
     const widthClasses = fullWidth ? 'w-full' : '';

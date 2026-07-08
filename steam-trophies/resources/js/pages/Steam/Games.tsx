@@ -14,6 +14,7 @@ import GameIndexCard from './components/game/GameIndexCard';
 import GameIndexEmptyState from './components/game/GameIndexEmptyState';
 import GameIndexLoadingState from './components/game/GameIndexLoadingState';
 import Header from './components/header/Header';
+import ScrollToTopButton from './components/ui/ScrollToTopButton';
 
 // =================================
 //  TYPES
@@ -151,6 +152,7 @@ export default function Games() {
                             ),
                         )}
                     </section>
+                    <ScrollToTopButton />
                 </main>
             )}
 
