@@ -39,7 +39,7 @@ export default function GameIndexCard({
     return (
         <>
             <div
-                className="m-2 flex w-65 cursor-pointer flex-col rounded-md border-2 border-solid"
+                className="flex w-full cursor-pointer flex-col rounded-md border-2 border-solid"
                 onClick={() => {
                     handleCardClick();
                 }}

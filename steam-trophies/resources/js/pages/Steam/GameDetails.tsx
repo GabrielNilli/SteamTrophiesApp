@@ -11,8 +11,8 @@
 import { router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import AchievementCard from './components/details/AchievementCard';
+import Header from './components/header/Header';
 import SteamButton from './components/ui/SteamButton';
-import GameIndexCard from './components/game/GameIndexCard';
 
 // =================================
 //  TYPES
@@ -111,7 +111,20 @@ export default function GameDetails({ appId }: GameDetailsProps) {
     //  RENDER
     // =================================
     return (
-        <main className="min-h-screen bg-gray-950 px-4 py-6 text-white">
+        <main className="min-h-screen bg-gray-950 px-4 pt-[136px] pb-6 text-white">
+            <Header>
+                <SteamButton
+                    type="button"
+                    onClick={() => router.visit('/app/games/index')}
+                >
+                    Go back
+                </SteamButton>
+
+                <h1 className="ml-4 text-xl font-bold">
+                    {data?.game_name ?? 'Game details'}
+                </h1>
+            </Header>
+
             {/* -------------- Loading -------------- */}
             {isLoading && <p>Caricamento achievement...</p>}
 
@@ -131,9 +144,7 @@ export default function GameDetails({ appId }: GameDetailsProps) {
             {/* -------------- Achievement Summary -------------- */}
             {!isLoading && !errorMessage && data && data.has_achievements && (
                 <>
-                    <h1 className="text-2xl font-bold">
-                        {data.game_name ?? 'Game'} Achievements
-                    </h1>
+                    <h1 className="text-2xl font-bold">Achievements</h1>
 
                     <p className="mt-2 text-gray-400">
                         {data.unlocked} / {data.total} unlocked —{' '}
@@ -151,13 +162,6 @@ export default function GameDetails({ appId }: GameDetailsProps) {
                     })}
                 </>
             )}
-            <SteamButton
-                type="button"
-                className="mt-2"
-                onClick={() => router.visit('/app/games/index')}
-            >
-                Go back
-            </SteamButton>
         </main>
     );
 }

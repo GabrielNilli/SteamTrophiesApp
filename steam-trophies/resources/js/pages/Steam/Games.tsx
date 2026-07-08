@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import GameIndexCard from './components/game/GameIndexCard';
 import GameIndexEmptyState from './components/game/GameIndexEmptyState';
 import GameIndexLoadingState from './components/game/GameIndexLoadingState';
+import Header from './components/header/Header';
 
 // =================================
 //  TYPES
@@ -39,6 +40,8 @@ export default function Games() {
     // =================================
     // -------------- Games --------------
     const [games, setGames] = useState<SteamGame[]>([]);
+    const [gamesOrder, setGamesOrder] = useState('appid');
+    const [searchFilter, setSearchFilter] = useState<string>('');
 
     // -------------- Loading --------------
     const [isLoading, setIsLoading] = useState(true);
@@ -93,6 +96,25 @@ export default function Games() {
     }, []);
 
     // =================================
+    //  CONSTS
+    // =================================
+    const filteredGames = [...games].filter((game) =>
+        game.name.toLowerCase().includes(searchFilter.toLowerCase()),
+    );
+
+    const sortedGames = filteredGames.sort((firstGame, secondGame) => {
+        if (gamesOrder === 'name') {
+            return firstGame.name.localeCompare(secondGame.name);
+        }
+
+        if (gamesOrder === 'playtime_hours') {
+            return secondGame.playtime_hours - firstGame.playtime_hours;
+        }
+
+        return firstGame.appid - secondGame.appid;
+    });
+
+    // =================================
     //  RENDER
     // =================================
     return (
@@ -102,24 +124,35 @@ export default function Games() {
 
             {/* -------------- Empty State -------------- */}
             {!isLoading && !errorMessage && games.length < 1 && (
-                <GameIndexEmptyState />
+                <>
+                    <Header />
+                    <GameIndexEmptyState />
+                </>
             )}
 
             {/* -------------- Games Cards -------------- */}
-            {!isLoading &&
-                !errorMessage &&
-                games.length > 0 &&
-                games.map(({ appid, name, playtime_hours, img_icon_url }) => {
-                    return (
-                        <GameIndexCard
-                            key={appid}
-                            appid={appid}
-                            name={name}
-                            playtime_hours={playtime_hours}
-                            img_icon_url={img_icon_url}
-                        />
-                    );
-                })}
+            {!isLoading && !errorMessage && games.length > 0 && (
+                <main className="min-h-screen w-full bg-gray-950 px-4 pt-30 text-white">
+                    <Header
+                        setGamesOrder={setGamesOrder}
+                        setSearchFilter={setSearchFilter}
+                    />
+
+                    <section className="grid w-full grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
+                        {sortedGames.map(
+                            ({ appid, name, playtime_hours, img_icon_url }) => (
+                                <GameIndexCard
+                                    key={appid}
+                                    appid={appid}
+                                    name={name}
+                                    playtime_hours={playtime_hours}
+                                    img_icon_url={img_icon_url}
+                                />
+                            ),
+                        )}
+                    </section>
+                </main>
+            )}
 
             {/* -------------- Error -------------- */}
             {errorMessage && <p>{errorMessage}</p>}

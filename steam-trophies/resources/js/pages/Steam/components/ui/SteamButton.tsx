@@ -14,7 +14,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 // =================================
 type SteamButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
     children: ReactNode;
-    variant?: 'yellow' | 'blue' | 'red' | 'dark';
+    variant?: 'yellow' | 'blue' | 'red' | 'dark' | 'darkBlue';
     fullWidth?: boolean;
 };
 
@@ -44,6 +44,7 @@ export default function SteamButton({
         blue: 'bg-blue-600 text-white active:bg-blue-800',
         red: 'bg-red-500 text-white active:bg-red-700',
         dark: 'bg-gray-800 text-white active:bg-gray-950',
+        darkBlue: 'bg-[#1A254A] text-white active:bg-[#10172d]',
     };
 
     // =================================
