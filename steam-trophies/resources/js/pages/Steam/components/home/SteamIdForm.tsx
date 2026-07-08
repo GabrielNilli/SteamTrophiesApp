@@ -165,7 +165,7 @@ export default function SteamIdForm() {
                 <SteamButton
                     type="submit"
                     fullWidth
-                    variant={hasError ? 'red' : 'blue'}
+                    variant={hasError ? 'danger' : 'primary'}
                     disabled={processing}
                     className={shake ? 'shake-button' : ''}
                 >

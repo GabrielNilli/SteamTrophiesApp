@@ -50,7 +50,7 @@ export default function ScrollToTopButton() {
             <div
                 className={`fixed right-4 bottom-4 rounded-full p-3 ${buttonVisibility}`}
             >
-                <SteamButton onClick={handleClick}>
+                <SteamButton variant="utility" onClick={handleClick}>
                     <img src={ArrowPointingUp} className="h-8 w-8" />
                 </SteamButton>
             </div>

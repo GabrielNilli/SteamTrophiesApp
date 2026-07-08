@@ -27,6 +27,7 @@ export default function GameIndexEmptyState() {
             </p>
 
             <SteamButton
+                variant="secondary"
                 type="button"
                 className="mt-2"
                 onClick={() => router.visit('/app/games/home')}

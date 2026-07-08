@@ -59,7 +59,7 @@ export default function Header({
                     <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
                         {children}
                         {hasSortControls && sortOptions && setSortOrder && (
-                            <div className="flex shrink-0 items-center gap-2">
+                            <div className="ml-auto flex shrink-0 items-center gap-2">
                                 <SortButton
                                     handleSortChange={setSortOrder}
                                     sortOptions={sortOptions}

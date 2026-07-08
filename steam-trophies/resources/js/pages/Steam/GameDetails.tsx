@@ -53,8 +53,8 @@ type AchievementStatusFilter = 'all' | 'unlocked' | 'locked';
 const achievementSortOptions: SortOption[] = [
     { label: 'Default', value: 'default' },
     { label: 'Name', value: 'display_name' },
-    { label: '🔒', value: 'locked' },
-    { label: '🔓', value: 'unlocked' },
+    { label: 'Locked', value: 'locked' },
+    { label: 'Unlocked', value: 'unlocked' },
     { label: 'Date', value: 'unlock_time' },
 ];
 
@@ -143,10 +143,9 @@ export default function GameDetails({ appId }: GameDetailsProps) {
         achievementStatusFilterOptions.findIndex(
             (option) => option.value === achievementStatusFilter,
         );
-    const currentAchievementStatusFilter =
-        achievementStatusFilterOptions.find(
-            (option) => option.value === achievementStatusFilter,
-        ) ?? { label: 'All', value: 'all' };
+    const currentAchievementStatusFilter = achievementStatusFilterOptions.find(
+        (option) => option.value === achievementStatusFilter,
+    ) ?? { label: 'All', value: 'all' };
 
     const filteredAchievements = (data?.achievements ?? []).filter(
         (achievement) => {
@@ -197,8 +196,7 @@ export default function GameDetails({ appId }: GameDetailsProps) {
 
             if (sortOrder === 'unlock_time') {
                 return (
-                    secondAchievement.unlock_time -
-                    firstAchievement.unlock_time
+                    secondAchievement.unlock_time - firstAchievement.unlock_time
                 );
             }
 
@@ -236,11 +234,11 @@ export default function GameDetails({ appId }: GameDetailsProps) {
             >
                 {data?.has_achievements && (
                     <div className="flex shrink-0 items-center gap-2">
-                        <p className="whitespace-nowrap text-sm font-bold text-gray-300">
+                        <p className="text-sm font-bold whitespace-nowrap text-gray-300">
                             Show
                         </p>
                         <SteamButton
-                            variant="darkBlue"
+                            variant="filter"
                             type="button"
                             onClick={handleAchievementStatusFilterClick}
                         >
@@ -252,6 +250,7 @@ export default function GameDetails({ appId }: GameDetailsProps) {
 
             <div className="fixed bottom-4 left-4 z-50 rounded-full p-3">
                 <SteamButton
+                    variant="secondary"
                     type="button"
                     onClick={() => router.visit('/app/games/index')}
                 >

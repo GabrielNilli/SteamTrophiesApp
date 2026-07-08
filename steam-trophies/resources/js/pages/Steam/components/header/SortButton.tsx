@@ -64,7 +64,7 @@ export default function SortButton({
                 Sort by
             </p>
             <SteamButton
-                variant="darkBlue"
+                variant="filter"
                 type="button"
                 onClick={handleSortClick}
                 className="shrink-0"

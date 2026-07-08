@@ -188,6 +188,7 @@ export default function Games() {
                     </section>
                     <div className="fixed bottom-4 left-4 z-50 rounded-full p-3">
                         <SteamButton
+                            variant="secondary"
                             type="button"
                             onClick={() => router.visit('/app/games/home')}
                         >
