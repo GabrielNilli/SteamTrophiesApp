@@ -6,11 +6,23 @@ RUN apt-get update && apt-get install -y \
     curl \
     unzip \
     zip \
+    sqlite3 \
     libzip-dev \
     libpng-dev \
     libonig-dev \
     libxml2-dev \
-    && docker-php-ext-install pdo pdo_mysql zip mbstring exif pcntl bcmath \
+    libsqlite3-dev \
+    libicu-dev \
+    && docker-php-ext-install \
+        pdo \
+        pdo_mysql \
+        pdo_sqlite \
+        zip \
+        mbstring \
+        exif \
+        pcntl \
+        bcmath \
+        intl \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
@@ -26,8 +38,8 @@ WORKDIR /var/www/html
 # Copy project files
 COPY . .
 
-# Install PHP dependencies
-RUN composer install --no-dev --optimize-autoloader --no-interaction
+# Install PHP dependencies without running Laravel scripts during build
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
 
 # Install JS dependencies and build frontend
 RUN npm ci
@@ -36,8 +48,6 @@ RUN npm run build
 # Permissions
 RUN chmod -R 775 storage bootstrap/cache
 
-# Laravel public port for Render
 EXPOSE 10000
 
-# Start Laravel server
-CMD php artisan config:clear && php artisan route:clear && php artisan view:clear && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
+CMD php artisan package:discover --ansi && php artisan config:clear && php artisan route:clear && php artisan view:clear && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
